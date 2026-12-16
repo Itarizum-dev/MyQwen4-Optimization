@@ -75,8 +75,6 @@ git clone --depth 1 https://github.com/ggml-org/llama.cpp ../llama.cpp
 (cd ../llama.cpp && cmake -B build -DLLAMA_BUILD_LIBRESSL=ON && cmake --build build --config Release -j)
 ```
 
-**更新時の注意:** 現在の `update-llama.sh` は `git reset --hard` で上流の状態に合わせます。作業中のチェックアウトでは、未コミットの変更が消えたり、独自コミットがブランチから外れたりするため実行しないでください。使う場合は、作業と分けた更新専用クローンで実行してください。
-
 ## 参考リンク（モデルカード・ベンチマーク）
 
 - [QUASAR-QAT/Qwen4-35B-A3B-GGUF](https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF) — 量子化別の KLD・AIME 2025・GPQA-Diamond および Unsloth / ISTA-DASLab との比較ベンチマーク
