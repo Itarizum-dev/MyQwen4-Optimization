@@ -16,6 +16,6 @@ cd "${LLAMA_SRC}"
 echo "更新前: $(git log -1 --format='%h %ad' --date=short)"
 git fetch --depth 1 origin master
 git reset --hard FETCH_HEAD
-cmake -B build
+cmake -B build -DLLAMA_BUILD_LIBRESSL=ON
 cmake --build build --config Release -j
 echo "更新後: $(./build/bin/llama-server --version 2>&1 | head -1)"
