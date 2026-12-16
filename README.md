@@ -10,7 +10,7 @@
 qwen4/
 ├── README.md              # このファイル（全体概要・比較）
 ├── update-llama.sh        # 共通の llama.cpp 更新・再ビルドスクリプト（LibreSSL 対応）
-├── quasar/                # QUASAR-QAT 版（個人量子化・性能良）
+├── quasar/                # QUASAR-QAT 版（個人量子化）
 │   ├── start-server.sh
 │   ├── README.md
 │   └── VERIFICATION.md
@@ -26,7 +26,7 @@ qwen4/
 
 | レシピ | モデル / 量子化 | 本体サイズ（+n-gram） | 最適 `--spec-type` | 生成平均 (t/s) | 入力処理 (1982 tok) | 詳細 |
 |---|---|---|---|---:|---:|---|
-| **[quasar/](quasar/)**（性能良） | `QUASAR-QAT/Qwen4-35B-A3B-GGUF:IQ2_XXS` | 11.86 GB（+11.52 GB） | `draft-mtp` (`n=3`) | **20.07**（最大 21.33） | 145.6 t/s | [README](quasar/README.md) / [検証記録](quasar/VERIFICATION.md) |
+| **[quasar/](quasar/)** | `QUASAR-QAT/Qwen4-35B-A3B-GGUF:IQ2_XXS` | 11.86 GB（+11.52 GB） | `draft-mtp` (`n=3`) | **20.07**（最大 21.33） | 145.6 t/s | [README](quasar/README.md) / [検証記録](quasar/VERIFICATION.md) |
 | **[unsloth/](unsloth/)** | `unsloth/Qwen4-35B-A3B-GGUF:UD-IQ2_XXS` | 11.88 GB（+11.52 GB） | `ngram-mod` | **19.61** | **187.1 t/s** | [README](unsloth/README.md) / [検証記録](unsloth/VERIFICATION.md) |
 
 ### 同一条件での `--spec-type` 別詳細比較
@@ -41,7 +41,11 @@ qwen4/
 - **Unsloth 版**は素のデコード（`none` / `ngram-mod`）が速く、`draft-mtp` は逆効果のため `ngram-mod` が最適です（長文入力も最速）。
 - **QUASAR-QAT 版**は更新版 MTP ヘッドの採用率が高く、`draft-mtp`（`n=3`）で生成速度が逆転します。同梱のビジョン（`mmproj`）は GPU メモリ節約のため既定オフ（`LLAMA_MMPROJ=on` で有効化）としています。
 
+この測定では、**生成を重視するなら QUASAR（20.07 t/s）**、**長文入力の処理を重視するなら Unsloth（187.1 t/s）** が速い結果でした。速度の比較であり、回答精度の優劣を示すものではありません。
+
 ## クイックスタート
+
+初回は、どちらもモデル本体と n-gram 用データで約 23.4 GB をダウンロードします。ビジョン用ファイルやビルド領域は別に確保してください。`--offline` で起動するにはモデルがキャッシュ済みであることが前提です。
 
 ### QUASAR-QAT 版を起動
 ```bash
@@ -59,7 +63,7 @@ LLAMA_MMPROJ=on ./quasar/start-server.sh
 ./unsloth/start-server.sh --offline
 ```
 
-起動後、どちらも `http://127.0.0.1:8080`（Web UI）および `http://127.0.0.1:8080/v1`（OpenAI 互換 API）で利用できます。
+起動後、どちらも `http://127.0.0.1:8080`（Web UI）および `http://127.0.0.1:8080/v1`（OpenAI 互換 API）で利用できます。既定は同じ端末からのみ接続でき、API 認証はありません。別端末から利用する場合は、SSH トンネルなどで接続し、認証なしでネットワークに公開しないでください。
 
 ## 共通前提: `llama.cpp` のビルド・更新
 
@@ -68,12 +72,10 @@ LLAMA_MMPROJ=on ./quasar/start-server.sh
 ```bash
 # 初回ビルド（-hf ダウンロード用に LibreSSL を有効化）
 git clone --depth 1 https://github.com/ggml-org/llama.cpp ../llama.cpp
-cd ../llama.cpp
-cmake -B build -DLLAMA_BUILD_LIBRESSL=ON && cmake --build build --config Release -j
-
-# 以降の更新
-./update-llama.sh
+(cd ../llama.cpp && cmake -B build -DLLAMA_BUILD_LIBRESSL=ON && cmake --build build --config Release -j)
 ```
+
+**更新時の注意:** 現在の `update-llama.sh` は `git reset --hard` で上流の状態に合わせます。作業中のチェックアウトでは、未コミットの変更が消えたり、独自コミットがブランチから外れたりするため実行しないでください。使う場合は、作業と分けた更新専用クローンで実行してください。
 
 ## 参考リンク（モデルカード・ベンチマーク）
 
