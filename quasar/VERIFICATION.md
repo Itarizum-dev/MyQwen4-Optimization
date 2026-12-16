@@ -26,7 +26,7 @@
 
 ### Unsloth 版検証時との違い
 - 既存の `qwen4`（Unsloth 版）検証時は `draft-mtp` が `none` より遅い結果でしたが、**QUASAR-QAT 版には Dec-7 更新版の MTP ヘッドが同梱**されており、M2 16GB 環境でも 58〜69% の高い採用率で明確な高速化（+11〜12%）が確認できました。
-- 長文入力の処理速度（prefill）は `ngram-mod`（182.5 t/s）の方が約 17% 速いため、長文入力中心の用途では `LLAMA_SPEC_TYPE=ngram-mod` での切替も有効です。
+- 長文入力の処理速度（prefill）は `ngram-mod`（184.12 t/s）が `draft-mtp`（n=3、145.59 t/s）より約 26% 速いため、長文入力中心の用途では `LLAMA_SPEC_TYPE=ngram-mod` での切替も有効です。
 
 ## 3. その他の採用パラメータ
 
