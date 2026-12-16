@@ -61,9 +61,19 @@ HOST="${LLAMA_HOST:-127.0.0.1}"
 PORT="${LLAMA_PORT:-8080}"
 CTX_SIZE="${LLAMA_CTX_SIZE:-32768}"
 THREADS="${LLAMA_THREADS:-4}"
+SPEC_TYPE="${LLAMA_SPEC_TYPE:-ngram-mod}"
+SPEC_DRAFT_N_MAX="${LLAMA_SPEC_DRAFT_N_MAX:-2}"
+
+EXTRA_ARGS=()
+if [[ "${SPEC_TYPE}" == "draft-mtp" ]]; then
+  EXTRA_ARGS+=(--spec-type draft-mtp --spec-draft-n-max "${SPEC_DRAFT_N_MAX}")
+elif [[ -n "${SPEC_TYPE}" && "${SPEC_TYPE}" != "none" ]]; then
+  EXTRA_ARGS+=(--spec-type "${SPEC_TYPE}")
+fi
 
 echo "Using llama-server: ${LLAMA_BIN}"
 echo "Model (Hugging Face): ${HF_REPO}"
+echo "Speculative decoding: ${SPEC_TYPE}"
 echo "Listening on: http://${HOST}:${PORT}"
 
 exec "${LLAMA_BIN}" \
@@ -78,8 +88,6 @@ exec "${LLAMA_BIN}" \
   --fit-target 1024 \
   --load-mode mmap \
   --lazy-mode on \
-  --spec-type draft-mtp \
-  --spec-draft-n-max 2 \
   -fa on \
   -ctk q8_0 \
   -ctv q8_0 \
@@ -90,4 +98,5 @@ exec "${LLAMA_BIN}" \
   --top-p 0.95 \
   --top-k 20 \
   --min-p 0.0 \
+  "${EXTRA_ARGS[@]}" \
   "$@"
