@@ -20,14 +20,26 @@ qwen4/
     └── VERIFICATION.md
 ```
 
-## レシピ比較（Apple M2 / 16GB 実測）
+## レシピ比較（Apple M2 / 16GB・同一条件実測）
 
-| レシピ | モデル / 量子化 | 本体サイズ（+n-gram） | 投機的デコード | 実測生成速度 | 実測入力処理 | 詳細 |
+同一の `llama-server`（commit `7bc9394`）・同一パラメータ・同一プロンプト（3種×200トークン生成 + 1982トークン入力）で揃えて実測した結果です。
+
+| レシピ | モデル / 量子化 | 本体サイズ（+n-gram） | 最適 `--spec-type` | 生成平均 (t/s) | 入力処理 (1982 tok) | 詳細 |
 |---|---|---|---|---:|---:|---|
-| **[quasar/](quasar/)**（性能良） | `QUASAR-QAT/Qwen4-35B-A3B-GGUF:IQ2_XXS` | 11.86 GB（+11.52 GB） | `draft-mtp` (`n=3`) | **19.92 t/s**（最大 21.09） | 155.3 t/s（1982 tok） | [README](quasar/README.md) / [検証記録](quasar/VERIFICATION.md) |
-| **[unsloth/](unsloth/)** | `unsloth/Qwen4-35B-A3B-GGUF:UD-IQ2_XXS` | 11.88 GB（+11.52 GB） | `draft-mtp` (`n=2`) / `ngram-mod` | 約 18 t/s | 約 137 t/s（約 1500 tok） | [README](unsloth/README.md) / [検証記録](unsloth/VERIFICATION.md) |
+| **[quasar/](quasar/)**（性能良） | `QUASAR-QAT/Qwen4-35B-A3B-GGUF:IQ2_XXS` | 11.86 GB（+11.52 GB） | `draft-mtp` (`n=3`) | **20.07**（最大 21.33） | 145.6 t/s | [README](quasar/README.md) / [検証記録](quasar/VERIFICATION.md) |
+| **[unsloth/](unsloth/)** | `unsloth/Qwen4-35B-A3B-GGUF:UD-IQ2_XXS` | 11.88 GB（+11.52 GB） | `ngram-mod` | **19.61** | **187.1 t/s** | [README](unsloth/README.md) / [検証記録](unsloth/VERIFICATION.md) |
 
-- **QUASAR-QAT 版**は Dec-7 更新版の MTP ヘッドを同梱しており、M2 16GB 環境でも `draft-mtp`（`n=3`）が有効に機能して高速化します。同梱のビジョン（`mmproj`）は GPU メモリ節約のため既定オフ（`LLAMA_MMPROJ=on` で有効化）としています。
+### 同一条件での `--spec-type` 別詳細比較
+
+| 構成 | Unsloth 生成 | Unsloth 入力 | Unsloth 採用率 | QUASAR 生成 | QUASAR 入力 | QUASAR 採用率 |
+|---|---:|---:|---:|---:|---:|---:|
+| `none` | 19.60 t/s | 177.5 t/s | — | 18.27 t/s | 184.4 t/s | — |
+| `ngram-mod` | **19.61 t/s** | **187.1 t/s** | — | 18.31 t/s | 184.1 t/s | — |
+| `draft-mtp` (`n=2`) | 18.78 t/s | 153.6 t/s | 63.0% | 19.87 t/s | 142.3 t/s | 69.0% |
+| `draft-mtp` (`n=3`) | 15.93 t/s | 139.2 t/s | 47.7% | **20.07 t/s** | 145.6 t/s | **58.2%** |
+
+- **Unsloth 版**は素のデコード（`none` / `ngram-mod`）が速く、`draft-mtp` は逆効果のため `ngram-mod` が最適です（長文入力も最速）。
+- **QUASAR-QAT 版**は更新版 MTP ヘッドの採用率が高く、`draft-mtp`（`n=3`）で生成速度が逆転します。同梱のビジョン（`mmproj`）は GPU メモリ節約のため既定オフ（`LLAMA_MMPROJ=on` で有効化）としています。
 
 ## クイックスタート
 
